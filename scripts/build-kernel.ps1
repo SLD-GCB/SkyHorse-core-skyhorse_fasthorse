@@ -1,21 +1,21 @@
-ï»¿<#
+<#
 .SYNOPSIS
-  ç¼–è¯‘å¿«é©¬/å¤©é©¬å†…æ ¸ï¼šWindowsã€Linuxã€Android(libbox.aar)ã€‚
+  ±àÒë¿ìÂí/ÌìÂíÄÚºË£ºWindows¡¢Linux¡¢Android(libbox.aar)¡£
 
 .DESCRIPTION
-  ç»Ÿä¸€ä»ä¸€ä¸ªæºç æ ‘ï¼ˆSkyHorseï¼‰äº§å‡ºä¸‰ç«¯å†…æ ¸ï¼Œé¿å…æ‰‹å·¥å¤åˆ¶å­—æ®µå’Œæ ‡ç­¾ã€‚
+  Í³Ò»´ÓÒ»¸öÔ´ÂëÊ÷£¨SkyHorse£©²ú³öÈı¶ËÄÚºË£¬±ÜÃâÊÖ¹¤¸´ÖÆ×Ö¶ÎºÍ±êÇ©¡£
   - Windows: SkyHorse.exe
   - Linux:   skyhorse-linux-amd64 / skyhorse-linux-arm64
-  - Android: libbox.aarï¼ˆgomobile bindï¼Œå«å®Œæ•´æ„å»ºæ ‡ç­¾ï¼‰
+  - Android: libbox.aar£¨gomobile bind£¬º¬ÍêÕû¹¹½¨±êÇ©£©
 
 .PARAMETER Targets
-  all / windows / linux / android çš„ä»»æ„ç»„åˆã€‚
+  all / windows / linux / android µÄÈÎÒâ×éºÏ¡£
 
 .PARAMETER OutDir
-  äº§ç‰©ç›®å½•ï¼Œé»˜è®¤ SkyHorse\dist\kernelã€‚
+  ²úÎïÄ¿Â¼£¬Ä¬ÈÏ SkyHorse\dist\kernel¡£
 
 .PARAMETER Install
-  ç¼–è¯‘åæŠŠäº§ç‰©å¤åˆ¶åˆ° HorseBox å¯¹åº”ä½ç½®ï¼ˆWindows coreã€Android libs/coreï¼‰ã€‚
+  ±àÒëºó°Ñ²úÎï¸´ÖÆµ½ HorseBox ¶ÔÓ¦Î»ÖÃ£¨Windows core¡¢Android libs/core£©¡£
 
 .EXAMPLE
   .\build-kernel.ps1 -Targets windows,linux
@@ -51,12 +51,12 @@ $Root = (Resolve-Path (Join-Path $ScriptRoot '..')).Path
 $OutDir = [IO.Path]::GetFullPath($OutDir)
 $AndroidProject = [IO.Path]::GetFullPath($AndroidProject)
 
-# Windows / Linux å†…æ ¸æ ‡ç­¾
+# Windows / Linux ÄÚºË±êÇ©
 $DesktopTags = @(
     'with_clash_api', 'with_v2ray_api', 'with_quic', 'with_dhcp', 'with_gvisor'
 ) -join ' '
 
-# Android å¿…é¡»ä¸åŸç‰ˆ libbox æ ‡ç­¾ä¸€è‡´ï¼Œå°‘ä¸€ä¸ª JNI ç¬¦å·å®¢æˆ·ç«¯å°±å¯èƒ½å¯åŠ¨å¤±è´¥
+# Android ±ØĞëÓëÔ­°æ libbox ±êÇ©Ò»ÖÂ£¬ÉÙÒ»¸ö JNI ·ûºÅ¿Í»§¶Ë¾Í¿ÉÄÜÆô¶¯Ê§°Ü
 $AndroidTags = @(
     'with_gvisor', 'with_quic', 'with_dhcp', 'with_wireguard', 'with_utls',
     'with_acme', 'with_clash_api', 'with_tailscale', 'with_ccm', 'with_ocm',
@@ -73,7 +73,7 @@ function Write-Step([string]$Text) {
 
 function Assert-Command([string]$Name, [string]$Hint) {
     if (-not (Get-Command $Name -ErrorAction SilentlyContinue)) {
-        throw "æ‰¾ä¸åˆ° $Nameã€‚$Hint"
+        throw "ÕÒ²»µ½ $Name¡£$Hint"
     }
 }
 
@@ -93,7 +93,7 @@ function Invoke-GoBuild {
         $env:GOARCH = $Goarch
         $env:CGO_ENABLED = '0'
         & go build -trimpath -tags ($Tags -join ' ') -ldflags $LdFlags -o $Output .\cmd\skyhorse
-        if ($LASTEXITCODE -ne 0) { throw "go build å¤±è´¥: $Goos/$Goarch" }
+        if ($LASTEXITCODE -ne 0) { throw "go build Ê§°Ü: $Goos/$Goarch" }
     }
     finally {
         Pop-Location
@@ -106,32 +106,32 @@ function Invoke-GoBuild {
 function Sync-AndroidSources {
     $thirdParty = Join-Path (Split-Path $AndroidProject -Parent) 'third_party'
     if (-not (Test-Path $thirdParty)) {
-        throw "æ‰¾ä¸åˆ° Android third_party ç›®å½•: $thirdParty"
+        throw "ÕÒ²»µ½ Android third_party Ä¿Â¼: $thirdParty"
     }
 
-    Write-Step "åŒæ­¥ tianma -> $thirdParty\tianma"
+    Write-Step "Í¬²½ tianma -> $thirdParty\tianma"
     $dstTianma = Join-Path $thirdParty 'tianma'
     if (Test-Path $dstTianma) { Remove-Item -Recurse -Force $dstTianma }
     Copy-Item (Join-Path $Root 'tianma') $dstTianma -Recurse -Force
-    Write-Step "åŒæ­¥ kuaima -> $thirdParty\kuaima"
-    $dstKuaima = Join-Path $thirdParty 'kuaima'
-    if (Test-Path $dstKuaima) { Remove-Item -Recurse -Force $dstKuaima }
-    Copy-Item (Join-Path $Root 'kuaima') $dstKuaima -Recurse -Force
-    Write-Step "åŒæ­¥ sing-mux -> $thirdParty\sing-mux"
-    $dstMux = Join-Path $thirdParty 'sing-mux'
-    if (Test-Path $dstMux) { Remove-Item -Recurse -Force $dstMux }
-    Copy-Item (Join-Path $Root 'sing-mux') $dstMux -Recurse -Force
     foreach ($skip in @('bin', 'cmd', 'e2e')) {
         $p = Join-Path $dstTianma $skip
         if (Test-Path $p) { Remove-Item -Recurse -Force $p }
     }
 
-    Write-Step "åŒæ­¥ singbox é€‚é…å±‚ -> $thirdParty\skyhorse-adapter"
+    Write-Step "Í¬²½ kuaima -> $thirdParty\kuaima"
+    $dstKuaima = Join-Path $thirdParty 'kuaima'
+    if (Test-Path $dstKuaima) { Remove-Item -Recurse -Force $dstKuaima }
+    Copy-Item (Join-Path $Root 'kuaima') $dstKuaima -Recurse -Force
+    foreach ($skip in @('cmd', 'bin')) {
+        $p = Join-Path $dstKuaima $skip
+        if (Test-Path $p) { Remove-Item -Recurse -Force $p }
+    }
+
+    Write-Step "Í¬²½ singbox ÊÊÅä²ã -> $thirdParty\skyhorse-adapter"
     $dstAdapter = Join-Path $thirdParty 'skyhorse-adapter'
     if (-not (Test-Path $dstAdapter)) { New-Item -ItemType Directory -Force $dstAdapter | Out-Null }
     foreach ($name in @(
-            'inbound_native.go', 'inbound_kuaima.go', 'mux_service.go', 'buffered_conn.go',
-            'ratelimit_conn.go',
+            'inbound_native.go', 'inbound_kuaima.go', 'mux_service.go',
             'options.go', 'options_kuaima.go', 'options_test.go',
             'outbound_skyhorse.go', 'outbound_kuaima.go', 'go.mod', 'go.sum'
         )) {
@@ -142,15 +142,15 @@ function Sync-AndroidSources {
 
 function Resolve-AndroidEnv {
     if (-not $JdkPath) {
-        foreach ($candidate in @('D:\Android_Studio\jbr', "$env:ProgramFiles\Android\Android Studio\jbr")) {
+        foreach ($candidate in @('$env:ProgramFiles\Android\Android Studio\jbr', "$env:ProgramFiles\Android\Android Studio\jbr")) {
             if (Test-Path (Join-Path $candidate 'bin\javac.exe')) { $JdkPath = $candidate; break }
         }
     }
-    if (-not $JdkPath) { throw 'æ‰¾ä¸åˆ° JDKï¼Œè¯·ç”¨ -JdkPath æŒ‡å®šï¼ˆéœ€è¦ javacï¼‰' }
+    if (-not $JdkPath) { throw 'ÕÒ²»µ½ JDK£¬ÇëÓÃ -JdkPath Ö¸¶¨£¨ĞèÒª javac£©' }
 
     $sdk = $env:ANDROID_HOME
     if (-not $sdk) { $sdk = Join-Path $env:LOCALAPPDATA 'Android\Sdk' }
-    if (-not (Test-Path $sdk)) { throw "æ‰¾ä¸åˆ° Android SDK: $sdk" }
+    if (-not (Test-Path $sdk)) { throw "ÕÒ²»µ½ Android SDK: $sdk" }
 
     if (-not $NdkPath) {
         $ndkRoot = Join-Path $sdk 'ndk'
@@ -159,7 +159,7 @@ function Resolve-AndroidEnv {
                 Select-Object -First 1 -ExpandProperty FullName
         }
     }
-    if (-not $NdkPath -or -not (Test-Path $NdkPath)) { throw 'æ‰¾ä¸åˆ° Android NDKï¼Œè¯·ç”¨ -NdkPath æŒ‡å®š' }
+    if (-not $NdkPath -or -not (Test-Path $NdkPath)) { throw 'ÕÒ²»µ½ Android NDK£¬ÇëÓÃ -NdkPath Ö¸¶¨' }
 
     $env:JAVA_HOME = $JdkPath
     $env:PATH = (Join-Path $JdkPath 'bin') + ';' + $env:PATH
@@ -169,9 +169,9 @@ function Resolve-AndroidEnv {
 
 function Build-Android {
     if (-not (Test-Path $AndroidProject)) {
-        throw "æ‰¾ä¸åˆ° Android å·¥ç¨‹: $AndroidProjectï¼ˆç”¨ -AndroidProject æŒ‡å®šï¼‰"
+        throw "ÕÒ²»µ½ Android ¹¤³Ì: $AndroidProject£¨ÓÃ -AndroidProject Ö¸¶¨£©"
     }
-    Assert-Command 'gomobile' 'å…ˆæ‰§è¡Œ: go install golang.org/x/mobile/cmd/gomobile@latest'
+    Assert-Command 'gomobile' 'ÏÈÖ´ĞĞ: go install golang.org/x/mobile/cmd/gomobile@latest'
     Resolve-AndroidEnv
     Sync-AndroidSources
 
@@ -183,7 +183,7 @@ function Build-Android {
         & gomobile bind -target $abiTarget -androidapi 23 -javapkg 'io.nekohasekai' `
             -ldflags='-checklinkname=0' -tags $AndroidTags -o $out `
             github.com/sagernet/sing-box/experimental/libbox
-        if ($LASTEXITCODE -ne 0) { throw 'gomobile bind å¤±è´¥' }
+        if ($LASTEXITCODE -ne 0) { throw 'gomobile bind Ê§°Ü' }
     }
     finally {
         Pop-Location
@@ -199,7 +199,7 @@ function Copy-IfInstall {
         Copy-Item $Destination ($Destination + '.old') -Force
     }
     Copy-Item $Source $Destination -Force
-    Write-Host "    å·²å®‰è£…: $Destination" -ForegroundColor DarkGray
+    Write-Host "    ÒÑ°²×°: $Destination" -ForegroundColor DarkGray
 }
 
 # ---------------------------------------------------------------------------
@@ -207,12 +207,12 @@ function Copy-IfInstall {
 if ($Targets -contains 'all') { $Targets = @('windows', 'linux', 'android') }
 if (-not (Test-Path $OutDir)) { New-Item -ItemType Directory -Force $OutDir | Out-Null }
 
-Assert-Command 'go' 'è¯·å…ˆå®‰è£… Go å¹¶åŠ å…¥ PATH'
+Assert-Command 'go' 'ÇëÏÈ°²×° Go ²¢¼ÓÈë PATH'
 
 $started = Get-Date
-Write-Host "æºç : $Root"
-Write-Host "è¾“å‡º: $OutDir"
-Write-Host "ç›®æ ‡: $($Targets -join ', ')"
+Write-Host "Ô´Âë: $Root"
+Write-Host "Êä³ö: $OutDir"
+Write-Host "Ä¿±ê: $($Targets -join ', ')"
 
 if ($Targets -contains 'windows') {
     Write-Step 'Windows amd64'
@@ -240,7 +240,7 @@ if ($Targets -contains 'android') {
     }
 }
 
-# æ ¡éªŒå’Œ
+# Ğ£ÑéºÍ
 $sumFile = Join-Path $OutDir 'SHA256SUMS.txt'
 $entries = Get-ChildItem $OutDir -File | Where-Object { $_.Name -ne 'SHA256SUMS.txt' } | ForEach-Object {
     $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
@@ -248,6 +248,6 @@ $entries = Get-ChildItem $OutDir -File | Where-Object { $_.Name -ne 'SHA256SUMS.
 }
 Set-Content -Path $sumFile -Value $entries -Encoding ASCII
 
-Write-Step 'å®Œæˆ'
+Write-Step 'Íê³É'
 Get-ChildItem $OutDir -File | Select-Object Name, Length, LastWriteTime | Format-Table -AutoSize
-Write-Host ("è€—æ—¶ {0:n1} ç§’" -f ((Get-Date) - $started).TotalSeconds)
+Write-Host ("ºÄÊ± {0:n1} Ãë" -f ((Get-Date) - $started).TotalSeconds)

@@ -101,7 +101,9 @@ func NewInbound(ctx context.Context, router adapter.Router, logger log.ContextLo
 	if err != nil {
 		return nil, E.Cause(err, "skyhorse: policy")
 	}
-	muxService, muxErr := newMuxService(logger, router, adapter.InboundContext{Inbound: tag, Network: N.NetworkTCP})
+	muxService, muxErr := newMuxService(logger, router, adapter.InboundContext{Inbound: tag, Network: N.NetworkTCP}, func(ctx context.Context, destination M.Socksaddr) error {
+		return checkMuxPolicy(ctx, compiledPolicy, destination)
+	})
 	if muxErr != nil {
 		return nil, E.Cause(muxErr, "skyhorse: mux")
 	}
@@ -266,6 +268,7 @@ func (h *Inbound) accept(ctx context.Context, listener *quic.Listener) {
 
 type connState struct {
 	associated atomic.Bool
+	user       atomic.Pointer[User]
 }
 
 func (h *Inbound) handleConn(ctx context.Context, conn *quic.Conn) {
@@ -309,6 +312,7 @@ func (h *Inbound) handleStream(stream *quic.Stream, conn *quic.Conn, state *conn
 	if err != nil {
 		return
 	}
+	state.user.Store(&user)
 	command, target, err := readSocksRequest(rw)
 	if err != nil || command == 0 {
 		return
@@ -316,7 +320,7 @@ func (h *Inbound) handleStream(stream *quic.Stream, conn *quic.Conn, state *conn
 	h.configureCongestion(conn)
 	switch command {
 	case 1:
-		h.handleTCP(stream, reader, M.ParseSocksaddr(conn.RemoteAddr().String()), target, user)
+		h.handleTCP(stream, conn, target, user)
 	case 3:
 		state.associated.Store(true)
 		if err := writeSocksReply(stream); err != nil {
@@ -393,7 +397,15 @@ func (h *Inbound) configureCongestion(conn *quic.Conn) {
 	core.UseBrutal(conn, h.maxTxBps, h.disableLossCompensation)
 }
 
-func (h *Inbound) handleTCP(stream *quic.Stream, reader *bufio.Reader, source M.Socksaddr, target string, user User) {
+type streamRouterConn struct {
+	*quic.Stream
+	conn *quic.Conn
+}
+
+func (c *streamRouterConn) LocalAddr() net.Addr  { return c.conn.LocalAddr() }
+func (c *streamRouterConn) RemoteAddr() net.Addr { return c.conn.RemoteAddr() }
+
+func (h *Inbound) handleTCP(stream *quic.Stream, conn *quic.Conn, target string, user User) {
 	host, portText, err := net.SplitHostPort(target)
 	if err != nil {
 		_ = writeSocksFailure(stream)
@@ -404,112 +416,144 @@ func (h *Inbound) handleTCP(stream *quic.Stream, reader *bufio.Reader, source M.
 		_ = writeSocksFailure(stream)
 		return
 	}
-	// 保留天马自己的目的地策略检查，但不再直接拨号。
-	checkCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
-	if _, err = h.policy.Check(checkCtx, host, uint16(port)); err != nil {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	ip, err := h.policy.Check(ctx, host, uint16(port))
+	cancel()
+	if err != nil {
 		_ = writeSocksFailure(stream)
 		return
 	}
-	if err = writeSocksReply(stream); err != nil {
+	if err := writeSocksReply(stream); err != nil {
 		return
 	}
+	routeCtx, routeCancel := context.WithCancel(context.Background())
+	defer routeCancel()
 	metadata := adapter.InboundContext{
 		Inbound:     h.Tag(),
 		InboundType: h.Type(),
-		Network:     N.NetworkTCP,
-		Source:      source,
-		Destination: M.ParseSocksaddr(target),
+		Source:      M.SocksaddrFromNet(conn.RemoteAddr()),
+		Destination: M.ParseSocksaddr(net.JoinHostPort(ip.String(), portText)).Unwrap(),
 		User:        user.Name,
 	}
 	done := make(chan struct{})
 	var once sync.Once
-	h.router.RouteConnectionEx(context.Background(), &streamNetConn{
-		Reader: reader,
-		Writer: stream,
-		closer: stream,
-	}, metadata, func(error) {
+	h.router.RouteConnectionEx(routeCtx, &streamRouterConn{Stream: stream, conn: conn}, metadata, func(error) {
 		once.Do(func() { close(done) })
 	})
 	select {
 	case <-done:
+	case <-routeCtx.Done():
 	}
 }
 
-type quicPacketConn struct {
-	ctx    context.Context
-	conn   *quic.Conn
-	state  *connState
-	policy *core.Policy
+type datagramFlow struct {
+	conn    *quic.Conn
+	target  *net.UDPAddr
+	source  M.Socksaddr
+	user    string
+	packets chan []byte
+	closed  chan struct{}
+	once    sync.Once
 }
 
-func (c *quicPacketConn) ReadPacket(buffer *buf.Buffer) (M.Socksaddr, error) {
+func (f *datagramFlow) ReadPacket(buffer *buf.Buffer) (M.Socksaddr, error) {
+	select {
+	case payload := <-f.packets:
+		_, _ = buffer.Write(payload)
+		return M.SocksaddrFromNet(f.target), nil
+	case <-f.closed:
+		return M.Socksaddr{}, io.EOF
+	}
+}
+
+func (f *datagramFlow) WritePacket(buffer *buf.Buffer, destination M.Socksaddr) error {
+	payload, err := buildSocksUDP(destination.String(), buffer.Bytes())
+	if err != nil {
+		return err
+	}
+	return f.conn.SendDatagram(payload)
+}
+
+func (f *datagramFlow) Close() error {
+	f.once.Do(func() { close(f.closed) })
+	return nil
+}
+
+func (f *datagramFlow) LocalAddr() net.Addr                { return f.conn.LocalAddr() }
+func (f *datagramFlow) SetDeadline(t time.Time) error      { return nil }
+func (f *datagramFlow) SetReadDeadline(t time.Time) error  { return nil }
+func (f *datagramFlow) SetWriteDeadline(t time.Time) error { return nil }
+
+func (h *Inbound) handleDatagrams(ctx context.Context, conn *quic.Conn, state *connState, done <-chan struct{}) {
+	flows := make(map[string]*datagramFlow)
+	defer func() {
+		for _, flow := range flows {
+			_ = flow.Close()
+		}
+	}()
 	for {
-		if !c.state.associated.Load() {
-			select {
-			case <-c.ctx.Done():
-				return M.Socksaddr{}, c.ctx.Err()
-			case <-time.After(100 * time.Millisecond):
-			}
+		data, err := conn.ReceiveDatagram(ctx)
+		if err != nil {
+			return
+		}
+		if !state.associated.Load() {
 			continue
 		}
-		data, err := c.conn.ReceiveDatagram(c.ctx)
-		if err != nil {
-			return M.Socksaddr{}, err
+		user := state.user.Load()
+		if user == nil {
+			continue
 		}
 		addr, payload, err := parseSocksUDP(data)
 		if err != nil {
 			continue
 		}
-		if c.policy != nil {
-			if _, err = c.policy.Check(c.ctx, addr.IP.String(), uint16(addr.Port)); err != nil {
-				continue
+		ip, err := h.policy.Check(ctx, addr.IP.String(), uint16(addr.Port))
+		if err != nil {
+			continue
+		}
+		target := &net.UDPAddr{IP: net.ParseIP(ip.String()), Port: addr.Port}
+		key := target.String()
+		flow := flows[key]
+		if flow == nil {
+			flow = &datagramFlow{
+				conn:    conn,
+				target:  target,
+				source:  M.SocksaddrFromNet(conn.RemoteAddr()),
+				user:    user.Name,
+				packets: make(chan []byte, 128),
+				closed:  make(chan struct{}),
 			}
+			flows[key] = flow
+			metadata := adapter.InboundContext{
+				Inbound:     h.Tag(),
+				InboundType: h.Type(),
+				Source:      flow.source,
+				Destination: M.SocksaddrFromNet(target),
+				User:        flow.user,
+			}
+			go h.router.RoutePacketConnectionEx(ctx, flow, metadata, func(error) {
+				_ = flow.Close()
+			})
 		}
-		if _, err = buffer.Write(payload); err != nil {
-			return M.Socksaddr{}, err
+		select {
+		case flow.packets <- append([]byte(nil), payload...):
+		default:
 		}
-		return M.SocksaddrFromNet(addr), nil
 	}
 }
 
-func (c *quicPacketConn) WritePacket(buffer *buf.Buffer, destination M.Socksaddr) error {
-	data, err := buildSocksUDP(destination.String(), buffer.Bytes())
+func checkMuxPolicy(ctx context.Context, policy *core.Policy, destination M.Socksaddr) error {
+	host, portText, err := net.SplitHostPort(destination.String())
 	if err != nil {
-		return err
+		host = destination.Addr.String()
+		portText = strconv.Itoa(int(destination.Port))
 	}
-	return c.conn.SendDatagram(data)
-}
-
-func (c *quicPacketConn) Close() error                       { return nil }
-func (c *quicPacketConn) LocalAddr() net.Addr                { return dummyAddr("skyhorse-quic-local") }
-func (c *quicPacketConn) RemoteAddr() net.Addr               { return dummyAddr("skyhorse-quic-remote") }
-func (c *quicPacketConn) SetDeadline(t time.Time) error      { return nil }
-func (c *quicPacketConn) SetReadDeadline(t time.Time) error  { return nil }
-func (c *quicPacketConn) SetWriteDeadline(t time.Time) error { return nil }
-
-func (h *Inbound) handleDatagrams(ctx context.Context, conn *quic.Conn, state *connState, done <-chan struct{}) {
-	packetConn := &quicPacketConn{
-		ctx:    ctx,
-		conn:   conn,
-		state:  state,
-		policy: h.policy,
+	port, err := strconv.Atoi(portText)
+	if err != nil || port < 1 || port > 65535 {
+		return E.New("skyhorse: bad mux destination")
 	}
-	metadata := adapter.InboundContext{
-		Inbound:     h.Tag(),
-		InboundType: h.Type(),
-		Network:     N.NetworkUDP,
-		Source:      M.ParseSocksaddr(conn.RemoteAddr().String()),
-	}
-	closed := make(chan struct{})
-	var once sync.Once
-	h.router.RoutePacketConnectionEx(ctx, packetConn, metadata, func(error) {
-		once.Do(func() { close(closed) })
-	})
-	select {
-	case <-closed:
-	case <-ctx.Done():
-	}
+	_, err = policy.Check(ctx, host, uint16(port))
+	return err
 }
 
 func parsePortRange(value string, fallback int) []int {

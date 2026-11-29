@@ -1,70 +1,70 @@
-ï»¿# SkyHorse Core
+# SkyHorse Core
 
-_**æœ¬äººåœ¨æ­¤éƒ‘é‡å£°æ˜Žï¼Œæˆ‘åŸºäºŽsingboxäºŒæ¬¡å¼€å‘çš„singboxå†…æ ¸éµå®ˆAGPLv3.0åè®®ï¼Œæºç æˆå“å¼€æºï¼Œä¸å­˜åœ¨å…¬å¼€å”®å–å’Œç´¢è¦ä»»ä½•èµžåŠ©çš„è¡Œä¸ºï¼Œå¦‚æœ‰å‡å†’è¯·å‹¿ä¸Šå½“**_
+_**±¾ÈËÔÚ´ËÖ£ÖØÉùÃ÷£¬ÎÒ»ùÓÚsingbox¶þ´Î¿ª·¢µÄsingboxÄÚºË×ñÊØAGPLv3.0Ð­Òé£¬Ô´Âë³ÉÆ·¿ªÔ´£¬²»´æÔÚ¹«¿ªÊÛÂôºÍË÷ÒªÈÎºÎÔÞÖúµÄÐÐÎª£¬ÈçÓÐ¼ÙÃ°ÇëÎðÉÏµ±**_
 
-å¤©é©¬ï¼ˆSkyHorseï¼‰ä¸Žå¿«é©¬ï¼ˆFastHorseï¼‰ä»£ç†åè®®çš„ sing-box å†…æ ¸æºç ï¼ŒåŒ…å«åè®®æ ¸å¿ƒã€sing-box é€‚é…å±‚ã€æž„å»ºè„šæœ¬å’Œä¸‰ç«¯äº§ç‰©è¯´æ˜Žã€‚
+ÌìÂí£¨SkyHorse£©Óë¿ìÂí£¨FastHorse£©´úÀíÐ­ÒéµÄ sing-box ÄÚºËÔ´Âë£¬°üº¬Ð­ÒéºËÐÄ¡¢sing-box ÊÊÅä²ã¡¢¹¹½¨½Å±¾ºÍÈý¶Ë²úÎïËµÃ÷¡£
 
-## é¡¹ç›®ç»„æˆ
+## ÏîÄ¿×é³É
 
-| ç›®å½• | å†…å®¹ |
+| Ä¿Â¼ | ÄÚÈÝ |
 |---|---|
-| `singbox/` | sing-box é€‚é…å±‚ï¼š`type: "skyhorse"` / `fasthorse` å…¥ç«™ä¸Žå‡ºç«™ï¼Œæ¡Œé¢å…¥å£ `cmd/skyhorse` |
-| `tianma/` | å¤©é©¬åè®®æ ¸å¿ƒï¼šQUIC å®¢æˆ·ç«¯/æœåŠ¡ç«¯ã€SOCKS5ã€DATAGRAMã€OBFS è½®æ¢ã€ç­–ç•¥ä¸Žé™é€Ÿ |
-| `kuaima/` | å¿«é©¬åè®®æ ¸å¿ƒï¼šTCP/H2 CONNECTã€å•è¿žæŽ¥å¤šæµã€ä¸Šä¸‹è¡Œé™é€Ÿ |
-| `sing-mux/` | å¤šè·¯å¤ç”¨ä¾èµ– |
-| `scripts/` | å†…æ ¸æž„å»ºè„šæœ¬ |
-| `docs/` | åè®®ã€é…ç½®ã€é€‚é…ã€éƒ¨ç½²ã€å®‰å…¨ä¸ŽæŽ’éšœæ–‡æ¡£ |
+| `singbox/` | sing-box ÊÊÅä²ã£º`type: "skyhorse"` / `fasthorse` ÈëÕ¾Óë³öÕ¾£¬×ÀÃæÈë¿Ú `cmd/skyhorse` |
+| `tianma/` | ÌìÂíÐ­ÒéºËÐÄ£ºQUIC ¿Í»§¶Ë/·þÎñ¶Ë¡¢SOCKS5¡¢DATAGRAM¡¢OBFS ÂÖ»»¡¢²ßÂÔÓëÏÞËÙ |
+| `kuaima/` | ¿ìÂíÐ­ÒéºËÐÄ£ºTCP/H2 CONNECT¡¢µ¥Á¬½Ó¶àÁ÷¡¢ÉÏÏÂÐÐÏÞËÙ |
+| `sing-mux/` | ¶àÂ·¸´ÓÃÒÀÀµ |
+| `scripts/` | ÄÚºË¹¹½¨½Å±¾ |
+| `docs/` | Ð­Òé¡¢ÅäÖÃ¡¢ÊÊÅä¡¢²¿Êð¡¢°²È«ÓëÅÅÕÏÎÄµµ |
 
-## åè®®
+## Ð­Òé
 
-### SkyHorseï¼ˆå¤©é©¬ï¼‰ç¬¬å››ä»£
+### SkyHorse£¨ÌìÂí£©µÚËÄ´ú
 
-å¤©é©¬æ˜¯åŸºäºŽåŽŸç”Ÿ QUIC/UDP çš„ä»£ç†åè®®ï¼Œä¸èµ° HTTP/3ã€‚
+ÌìÂíÊÇ»ùÓÚÔ­Éú QUIC/UDP µÄ´úÀíÐ­Òé£¬²»×ß HTTP/3¡£
 
 ```
 QUIC v1 + TLS 1.3
-â”œâ”€â”€ TCPï¼šQUIC åŒå‘æµ + SOCKS5 CONNECT
-â””â”€â”€ UDPï¼šQUIC DATAGRAM + SOCKS5 UDP
+©À©¤©¤ TCP£ºQUIC Ë«ÏòÁ÷ + SOCKS5 CONNECT
+©¸©¤©¤ UDP£ºQUIC DATAGRAM + SOCKS5 UDP
 ```
 
-- è®¤è¯ï¼šTLS exporter token ä¸Žå½“å‰è¿žæŽ¥ç»‘å®šï¼Œé€šè¿‡ SOCKS5 ç”¨æˆ·å/å¯†ç ä¼ é€’ã€‚
-- æ··æ·†ï¼šSalamander å¤šå¯†é’¥è½®æ¢ï¼Œéšè— QUIC Initial ä¸Ž ClientHelloã€‚
-- æ‹¥å¡žï¼šBBR å¯é€‰æ¡£ä½ï¼›Brutal ä½¿ç”¨çœŸå®žä¸Šä¸‹è¡Œã€‚
-- å¹¶å‘ï¼š`max_streams_per_connection` ç”±å®¢æˆ·ç«¯ä¿¡å·é‡å¼ºåˆ¶ã€‚
-- ç«¯å£ï¼šç«¯å£æ®µå¤šç›‘å¬ï¼Œç«¯å£è½®æ¢é»˜è®¤å…³é—­ï¼Œé¿å…æ‰“æ–­é•¿è¿žæŽ¥ã€‚
-- ä¿®å¤ï¼šæœåŠ¡ç«¯è§£æžç›®æ ‡åŸŸååŽä¼˜å…ˆ IPv4ï¼Œé¿å…æœåŠ¡å™¨æ²¡æœ‰ IPv6 è·¯ç”±æ—¶ SOCKS è¯·æ±‚å¤±è´¥ã€‚
+- ÈÏÖ¤£ºTLS exporter token Óëµ±Ç°Á¬½Ó°ó¶¨£¬Í¨¹ý SOCKS5 ÓÃ»§Ãû/ÃÜÂë´«µÝ¡£
+- »ìÏý£ºSalamander ¶àÃÜÔ¿ÂÖ»»£¬Òþ²Ø QUIC Initial Óë ClientHello¡£
+- ÓµÈû£ºBBR ¿ÉÑ¡µµÎ»£»Brutal Ê¹ÓÃÕæÊµÉÏÏÂÐÐ¡£
+- ²¢·¢£º`max_streams_per_connection` ÓÉ¿Í»§¶ËÐÅºÅÁ¿Ç¿ÖÆ¡£
+- ¶Ë¿Ú£º¶Ë¿Ú¶Î¶à¼àÌý£¬¶Ë¿ÚÂÖ»»Ä¬ÈÏ¹Ø±Õ£¬±ÜÃâ´ò¶Ï³¤Á¬½Ó¡£
+- ÐÞ¸´£º·þÎñ¶Ë½âÎöÄ¿±êÓòÃûºóÓÅÏÈ IPv4£¬±ÜÃâ·þÎñÆ÷Ã»ÓÐ IPv6 Â·ÓÉÊ± SOCKS ÇëÇóÊ§°Ü¡£
 
-### FastHorseï¼ˆå¿«é©¬ï¼‰ç¬¬äºŒä»£
+### FastHorse£¨¿ìÂí£©µÚ¶þ´ú
 
-å¿«é©¬å®šä½æ˜¯ UDP è¢«å°æ—¶çš„ TCP å…œåº•ï¼Œä¸è¿½æ±‚å³°å€¼ã€‚
+¿ìÂí¶¨Î»ÊÇ UDP ±»·âÊ±µÄ TCP ¶µµ×£¬²»×·Çó·åÖµ¡£
 
 ```
-TCP + OBFS + åŠ¨æ€é—¨ + TLS 1.3 + H2 CONNECT
+TCP + OBFS + ¶¯Ì¬ÃÅ + TLS 1.3 + H2 CONNECT
 ```
 
-- å•æ¡ H2 è¿žæŽ¥ + åŽŸç”Ÿå¤šæµï¼Œå‡å°‘è¿žæŽ¥æ± å’Œå¹¶å‘å¤±æŽ§ã€‚
-- å®¢æˆ·ç«¯æµä¿¡å·é‡ + æœåŠ¡ç«¯ `MaxConcurrentStreams` åŒé‡é™åˆ¶ã€‚
-- `up_mbps` å®¢æˆ·ç«¯ä¸Šè¡Œã€`down_mbps` æœåŠ¡ç«¯ä¸‹è¡Œï¼Œä»¤ç‰Œæ¡¶å®žçŽ°ã€‚
-- ç«¯å£è½®æ¢é»˜è®¤å…³é—­ï¼Œç«¯å£æ•° <= 1 ä¸è½®æ¢ã€‚
+- µ¥Ìõ H2 Á¬½Ó + Ô­Éú¶àÁ÷£¬¼õÉÙÁ¬½Ó³ØºÍ²¢·¢Ê§¿Ø¡£
+- ¿Í»§¶ËÁ÷ÐÅºÅÁ¿ + ·þÎñ¶Ë `MaxConcurrentStreams` Ë«ÖØÏÞÖÆ¡£
+- `up_mbps` ¿Í»§¶ËÉÏÐÐ¡¢`down_mbps` ·þÎñ¶ËÏÂÐÐ£¬ÁîÅÆÍ°ÊµÏÖ¡£
+- ¶Ë¿ÚÂÖ»»Ä¬ÈÏ¹Ø±Õ£¬¶Ë¿ÚÊý <= 1 ²»ÂÖ»»¡£
 
-## æž„å»º
+## ¹¹½¨
 
-### æ¡Œé¢ç«¯ï¼ˆWindows / Linuxï¼‰
+### ×ÀÃæ¶Ë£¨Windows / Linux£©
 
-éœ€è¦ Go 1.26+ã€‚
+ÐèÒª Go 1.26+¡£
 
 ```powershell
 .\scripts\build-kernel.ps1 -Targets windows -OutDir .\kernels
 .\scripts\build-kernel.ps1 -Targets linux -OutDir .\kernels
 ```
 
-æž„å»ºæ ‡ç­¾ï¼š
+¹¹½¨±êÇ©£º
 
 ```
 with_clash_api with_v2ray_api with_quic with_dhcp with_gvisor
 ```
 
-è¾“å‡ºï¼š
+Êä³ö£º
 
 ```
 kernels/SkyHorse.exe
@@ -74,75 +74,75 @@ kernels/skyhorse-linux-arm64
 
 ### Android
 
-éœ€è¦ Android å·¥ç¨‹ã€`gomobile`ã€JDKã€Android SDK å’Œ NDKï¼š
+ÐèÒª Android ¹¤³Ì¡¢`gomobile`¡¢JDK¡¢Android SDK ºÍ NDK£º
 
 ```powershell
 .\scripts\build-kernel.ps1 -Targets android -OutDir .\kernels `
-  -AndroidProject D:\github_code\code\Android\project\HorseBox\android-libbox\sing-box
+  -AndroidProject .\HorseBox\android-libbox\sing-box
 ```
 
-è¾“å‡ºï¼š
+Êä³ö£º
 
 ```
 kernels/libbox.aar
 kernels/libbox-sources.jar
 ```
 
-Android ABIï¼š`android/arm64,android/amd64`ã€‚
+Android ABI£º`android/arm64,android/amd64`¡£
 
-## ä¸‰ç«¯äº§ç‰©
+## Èý¶Ë²úÎï
 
-æœ¬åœ°æž„å»ºåŽçš„å‘å¸ƒç»“æž„ï¼š
+±¾µØ¹¹½¨ºóµÄ·¢²¼½á¹¹£º
 
 ```
 SkyHorse-Kernels-1.14.4/
-â”œâ”€â”€ windows-amd64/SkyHorse.exe
-â”œâ”€â”€ linux-amd64/skyhorse
-â”œâ”€â”€ linux-arm64/skyhorse
-â”œâ”€â”€ android/libbox.aar
-â”œâ”€â”€ android/libbox-sources.jar
-â”œâ”€â”€ README.txt
-â””â”€â”€ SHA256SUMS.txt
+©À©¤©¤ windows-amd64/SkyHorse.exe
+©À©¤©¤ linux-amd64/skyhorse
+©À©¤©¤ linux-arm64/skyhorse
+©À©¤©¤ android/libbox.aar
+©À©¤©¤ android/libbox-sources.jar
+©À©¤©¤ README.txt
+©¸©¤©¤ SHA256SUMS.txt
 ```
 
-éƒ¨ç½²ä½ç½®ï¼š
+²¿ÊðÎ»ÖÃ£º
 
-| å¹³å° | æ–‡ä»¶ | ç›®æ ‡ |
+| Æ½Ì¨ | ÎÄ¼þ | Ä¿±ê |
 |---|---|---|
 | Windows | `SkyHorse.exe` | HorseBox `core/sing-box.exe` |
 | Linux amd64 | `skyhorse` | `/etc/horseui/bin/sing-box` |
 | Linux arm64 | `skyhorse` | `/etc/horseui/bin/sing-box` |
 | Android | `libbox.aar` | `UI/android/app/libs/libbox.aar` |
 
-> `kernels/`ã€`SkyHorse-Kernels-*/` å’Œ zip æ˜¯æœ¬åœ°æž„å»ºäº§ç‰©ï¼Œä¸æäº¤åˆ°æºç ä»“åº“ã€‚
+> `kernels/`¡¢`SkyHorse-Kernels-*/` ºÍ zip ÊÇ±¾µØ¹¹½¨²úÎï£¬²»Ìá½»µ½Ô´Âë²Ö¿â¡£
 
-## æ–‡æ¡£
+## ÎÄµµ
 
-- [åè®®è§„èŒƒ](docs/PROTOCOL-QUIC.md)
-- [å†…æ ¸ä¸Žé¢æ¿é€‚é…](docs/ADAPTER.md)
-- [é…ç½®](docs/CONFIG.md)
-- [éƒ¨ç½²](docs/DEPLOY.md)
-- [æž„å»º](docs/BUILD.md)
-- [å®‰å…¨æ¨¡åž‹](docs/SECURITY.md)
-- [æ•…éšœæŽ’æŸ¥](docs/TROUBLESHOOTING.md)
-- [å¤©é©¬ / å¿«é©¬é¢æ¿é…ç½®](tianma/PANEL-CONFIG-GUIDE.md)
+- [Ð­Òé¹æ·¶](docs/PROTOCOL-QUIC.md)
+- [ÄÚºËÓëÃæ°åÊÊÅä](docs/ADAPTER.md)
+- [ÅäÖÃ](docs/CONFIG.md)
+- [²¿Êð](docs/DEPLOY.md)
+- [¹¹½¨](docs/BUILD.md)
+- [°²È«Ä£ÐÍ](docs/SECURITY.md)
+- [¹ÊÕÏÅÅ²é](docs/TROUBLESHOOTING.md)
+- [ÌìÂí / ¿ìÂíÃæ°åÅäÖÃ](tianma/PANEL-CONFIG-GUIDE.md)
 
 
-## è®¸å¯è¯ä¸Žä¸Šæ¸¸å£°æ˜Ž
+## Ðí¿ÉÖ¤ÓëÉÏÓÎÉùÃ÷
 
-- æœ¬ä»“åº“åŽŸåˆ›éƒ¨åˆ†ä»¥ **GNU Affero General Public License v3.0ï¼ˆAGPL-3.0ï¼‰** å‘å¸ƒï¼Œå®Œæ•´æ–‡æœ¬è§ [LICENSE](LICENSE)ã€‚
-- `singbox/` é€‚é…å±‚é“¾æŽ¥å¹¶ä½¿ç”¨ **sing-box**ï¼ŒCopyright (C) 2022 SagerNetï¼Œéµå¾ª **GNU General Public License v3.0ï¼ˆGPL-3.0ï¼‰**ï¼Œä¸Šæ¸¸æºç ï¼š<https://github.com/SagerNet/sing-box>ã€‚
-- AGPL-3.0 ç¬¬ 13 æ¡æä¾›äº†ä¸Ž GPL-3.0 ä»£ç ç»“åˆçš„è®¸å¯ï¼›sing-box éƒ¨åˆ†ä»éµå¾ª GPL-3.0ï¼Œç›¸å…³ç‰ˆæƒä¸Žè®¸å¯è¯å£°æ˜Žä¿ç•™åœ¨ [NOTICE](NOTICE)ã€‚
-- `tianma/internal/congestion` çš„éƒ¨åˆ†æ‹¥å¡žæŽ§åˆ¶ä»£ç æ¥è‡ª Hysteriaï¼ˆMITï¼‰ï¼ŒQUIC ä¼ è¾“ä½¿ç”¨ `github.com/apernet/quic-go`ï¼ˆMITï¼‰ï¼Œè¯¦è§ [NOTICE](NOTICE)ã€‚
-- é€šè¿‡ç½‘ç»œä½¿ç”¨æœ¬é¡¹ç›®çš„ä¿®æ”¹ç‰ˆæ—¶ï¼Œåº”æŒ‰ AGPL-3.0 å‘ç”¨æˆ·æä¾›å¯¹åº”æºç ï¼›åˆ†å‘æ—¶è¯·ä¿ç•™æœ¬ä»“åº“å’Œä¸Šæ¸¸çš„ç‰ˆæƒã€è®¸å¯è¯ä¸Ž NOTICEã€‚
+- ±¾²Ö¿âÔ­´´²¿·ÖÒÔ **GNU Affero General Public License v3.0£¨AGPL-3.0£©** ·¢²¼£¬ÍêÕûÎÄ±¾¼û [LICENSE](LICENSE)¡£
+- `singbox/` ÊÊÅä²ãÁ´½Ó²¢Ê¹ÓÃ **sing-box**£¬Copyright (C) 2022 SagerNet£¬×ñÑ­ **GNU General Public License v3.0£¨GPL-3.0£©**£¬ÉÏÓÎÔ´Âë£º<https://github.com/SagerNet/sing-box>¡£
+- AGPL-3.0 µÚ 13 ÌõÌá¹©ÁËÓë GPL-3.0 ´úÂë½áºÏµÄÐí¿É£»sing-box ²¿·ÖÈÔ×ñÑ­ GPL-3.0£¬Ïà¹Ø°æÈ¨ÓëÐí¿ÉÖ¤ÉùÃ÷±£ÁôÔÚ [NOTICE](NOTICE)¡£
+- `tianma/internal/congestion` µÄ²¿·ÖÓµÈû¿ØÖÆ´úÂëÀ´×Ô Hysteria£¨MIT£©£¬QUIC ´«ÊäÊ¹ÓÃ `github.com/apernet/quic-go`£¨MIT£©£¬Ïê¼û [NOTICE](NOTICE)¡£
+- Í¨¹ýÍøÂçÊ¹ÓÃ±¾ÏîÄ¿µÄÐÞ¸Ä°æÊ±£¬Ó¦°´ AGPL-3.0 ÏòÓÃ»§Ìá¹©¶ÔÓ¦Ô´Âë£»·Ö·¢Ê±Çë±£Áô±¾²Ö¿âºÍÉÏÓÎµÄ°æÈ¨¡¢Ðí¿ÉÖ¤Óë NOTICE¡£
 
-> ä»¥ä¸Šæ˜¯é¡¹ç›®è®¸å¯è¯è¯´æ˜Žï¼Œä¸æž„æˆæ³•å¾‹æ„è§ï¼›å•†ä¸šé—­æºé›†æˆå‰è¯·è‡ªè¡Œç¡®è®¤ AGPL-3.0 / GPL-3.0 çš„åˆè§„è¾¹ç•Œã€‚
+> ÒÔÉÏÊÇÏîÄ¿Ðí¿ÉÖ¤ËµÃ÷£¬²»¹¹³É·¨ÂÉÒâ¼û£»ÉÌÒµ±ÕÔ´¼¯³ÉÇ°Çë×ÔÐÐÈ·ÈÏ AGPL-3.0 / GPL-3.0 µÄºÏ¹æ±ß½ç¡£
 
-## è¯´æ˜Ž
+## ËµÃ÷
 
-- å¤©é©¬ä¸ä¸Ž Hysteria 2 äº’é€šï¼Œä¹Ÿä¸æ˜¯å®ƒçš„åˆ†æ”¯ã€‚
-- è‡ªç ”åè®®æ²¡æœ‰å…¬å¼€å®¡è®¡ï¼Œä¸èƒ½å®£ç§°â€œç»å¯¹å®‰å…¨â€æˆ–â€œå®Œå…¨éšè—â€ã€‚
-- æœåŠ¡ç«¯å†…æ ¸åŒ…å« IPv4 ä¼˜å…ˆä¿®å¤ï¼›å®¢æˆ·ç«¯å†…æ ¸ä¸Ž Android libbox æ¥è‡ªåŒä¸€ä»½æºç ã€‚
-- æ›¿æ¢å†…æ ¸å‰å…ˆåœæ­¢å¯¹åº”æœåŠ¡æˆ–å®¢æˆ·ç«¯å†…æ ¸ï¼Œæ›¿æ¢åŽæ¢å¤æ‰§è¡Œæƒé™ã€‚
+- ÌìÂí²»Óë Hysteria 2 »¥Í¨£¬Ò²²»ÊÇËüµÄ·ÖÖ§¡£
+- ×ÔÑÐÐ­ÒéÃ»ÓÐ¹«¿ªÉó¼Æ£¬²»ÄÜÐû³Æ¡°¾ø¶Ô°²È«¡±»ò¡°ÍêÈ«Òþ²Ø¡±¡£
+- ·þÎñ¶ËÄÚºË°üº¬ IPv4 ÓÅÏÈÐÞ¸´£»¿Í»§¶ËÄÚºËÓë Android libbox À´×ÔÍ¬Ò»·ÝÔ´Âë¡£
+- Ìæ»»ÄÚºËÇ°ÏÈÍ£Ö¹¶ÔÓ¦·þÎñ»ò¿Í»§¶ËÄÚºË£¬Ìæ»»ºó»Ö¸´Ö´ÐÐÈ¨ÏÞ¡£
 
 
