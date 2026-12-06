@@ -30,7 +30,7 @@ param(
 
     [string]$OutDir = '',
 
-    [string]$Version = '1.14.4',
+    [string]$Version = '3.0.0',
 
     [string]$AndroidProject = '',
 
@@ -181,7 +181,7 @@ function Build-Android {
     Push-Location $AndroidProject
     try {
         & gomobile bind -target $abiTarget -androidapi 23 -javapkg 'io.nekohasekai' `
-            -ldflags='-checklinkname=0' -tags $AndroidTags -o $out `
+            -ldflags="-checklinkname=0 -X github.com/sagernet/sing-box/constant.Version=$Version" -tags $AndroidTags -o $out `
             github.com/sagernet/sing-box/experimental/libbox
         if ($LASTEXITCODE -ne 0) { throw 'gomobile bind Ê§°Ü' }
     }
